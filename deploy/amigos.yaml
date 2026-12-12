@@ -1,0 +1,64 @@
+# amigos: Amigos de Merda (repo Arthur-Queiroz/amigos-de-merda).
+# Container único Node.js servindo frontend estático, API REST (/api/*),
+# Socket.IO (/socket.io) e healthcheck (/healthz) na porta 8080.
+# Baralhos e perguntas persistidos em SQLite dentro do volume /app/data.
+apiVersion: vps.devarthur.com.br/v1
+kind: AppManifest
+metadata:
+  id: amigos
+  name: "Amigos de Merda"
+  owner: Arthur-Queiroz/amigos-de-merda
+  createdAt: "2026-12-12"
+spec:
+  image:
+    registry: ghcr.io
+    repository: arthur-queiroz/amigos-de-merda
+  runtime:
+    type: container
+    user: "10001:10001"
+    readOnlyRootFilesystem: true
+    noNewPrivileges: true
+  resources:
+    memory: "256m"
+    cpus: "0.25"
+  network:
+    edgeNetwork: true
+    internalPort: 8080
+  ingress:
+    host: amigos.devarthur.com.br
+    path: /
+    tls: true
+  healthcheck:
+    path: /healthz
+    port: 8080
+    interval: "5s"
+    timeout: "3s"
+    retries: 6
+    startPeriod: "10s"
+  volumes:
+    # Host path must be chowned 10001:10001 before the first release.
+    - name: data
+      path: /app/data
+      hostPath: /var/lib/vps-apps/amigos/data
+      size: "1g"
+  env:
+    - name: NODE_ENV
+      value: "production"
+    - name: HOST
+      value: "0.0.0.0"
+    - name: PORT
+      value: "8080"
+    - name: DATABASE_PATH
+      value: "/app/data/amigos.db"
+    - name: ADMIN_USERNAME
+      value: "arthur"
+    - name: ADMIN_PASSWORD
+      fromSecret: admin-password
+    - name: ADMIN_USERS
+      fromSecret: admin-users
+    - name: SESSION_SECRET
+      fromSecret: session-secret
+  deployment:
+    strategy: rolling
+    rollbackOnFailure: true
+    keepRevisions: 5

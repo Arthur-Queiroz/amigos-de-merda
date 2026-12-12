@@ -1,0 +1,22 @@
+{
+  "name": "amigos-de-merda",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c red,yellow \"npm run dev -w @amigos/server\" \"npm run dev -w @amigos/web\"",
+    "build": "npm run build -w @amigos/shared && npm run build -w @amigos/web && npm run build -w @amigos/server",
+    "typecheck": "npm run typecheck -w @amigos/shared && npm run typecheck -w @amigos/server && npm run typecheck -w @amigos/web",
+    "start": "node apps/server/dist/index.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  }
+}

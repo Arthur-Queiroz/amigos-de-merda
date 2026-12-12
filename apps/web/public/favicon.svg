@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#270c14"/>
+        <stop offset="55%" stop-color="#0d0608"/>
+        <stop offset="100%" stop-color="#1f1108"/>
+      </linearGradient>
+      <linearGradient id="fire" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f43f5e"/>
+        <stop offset="55%" stop-color="#f97316"/>
+        <stop offset="100%" stop-color="#fbbf24"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+        <stop offset="0%" stop-color="#e11d48" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+    <circle cx="256" cy="240" r="215" fill="url(#glow)"/>
+    <g transform="translate(256 256) scale(0.94) translate(-256 -256)">
+      <g transform="translate(256 256) rotate(-5)">
+        <rect x="-122" y="-154" width="244" height="308" rx="34" fill="#17090d" stroke="url(#fire)" stroke-width="11"/>
+        <path d="M0 -88 C32 -46 66 -18 66 26 C66 68 38 96 0 96 C-38 96 -66 68 -66 26 C-66 -8 -42 -34 -32 -54 C-26 -34 -16 -28 -12 -44 C-8 -60 -4 -74 0 -88 Z" fill="url(#fire)"/>
+        <path d="M0 -24 C18 0 34 18 34 44 C34 68 19 84 0 84 C-19 84 -34 68 -34 44 C-34 18 -18 0 0 -24 Z" fill="#fef08a"/>
+      </g>
+    </g>
+  </svg>
