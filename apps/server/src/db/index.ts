@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { DeckDetail, DeckSummary, QuestionDTO } from '@amigos/shared';
 import { config } from '../config.js';
 import { decks, questions } from './schema.js';
@@ -51,38 +51,43 @@ function slugify(name: string): string {
 }
 
 export function seedDefaultDecksIfNeeded(): void {
-  const existing = db
-    .select({ count: sql<number>`count(*)` })
-    .from(decks)
-    .get();
-
-  if (existing && existing.count > 0) return;
-
   const now = new Date().toISOString();
   const tx = sqlite.transaction(() => {
     for (const seed of SEED_DECKS) {
-      const inserted = db
-        .insert(decks)
-        .values({
-          slug: seed.slug,
-          name: seed.name,
-          description: seed.description,
-          language: seed.language,
-          tag: seed.tag,
-          isDefault: true,
-          isActive: true,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .returning()
-        .get();
+      let deckRow = db.select().from(decks).where(eq(decks.slug, seed.slug)).get();
+      if (!deckRow) {
+        deckRow = db
+          .insert(decks)
+          .values({
+            slug: seed.slug,
+            name: seed.name,
+            description: seed.description,
+            language: seed.language,
+            tag: seed.tag,
+            isDefault: true,
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .returning()
+          .get();
+      }
 
-      const rows = seed.questions.map((text) => ({
-        deckId: inserted.id,
-        text,
-      }));
-      if (rows.length > 0) {
-        db.insert(questions).values(rows).run();
+      const existingTexts = new Set(
+        db
+          .select({ text: questions.text })
+          .from(questions)
+          .where(eq(questions.deckId, deckRow.id))
+          .all()
+          .map((q) => q.text)
+      );
+
+      const missing = seed.questions
+        .filter((text) => !existingTexts.has(text))
+        .map((text) => ({ deckId: deckRow!.id, text }));
+
+      if (missing.length > 0) {
+        db.insert(questions).values(missing).run();
       }
     }
   });
